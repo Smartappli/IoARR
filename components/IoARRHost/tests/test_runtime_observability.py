@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 from urllib.request import urlopen
-from unittest.mock import Mock, patch
 
 from django.test import override_settings
 from django.utils import timezone

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
 import json
 import re
+from dataclasses import dataclass, replace
 from typing import Any
 
 from .config import ControllerSettings
@@ -29,7 +29,6 @@ from .resources import (
     state_config_map,
     state_name,
 )
-
 
 _ENV_KEY = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 _CATALOG_MANAGED_BY = "ioarr-operator"

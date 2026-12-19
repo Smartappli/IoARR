@@ -13,9 +13,9 @@ from apps.gateway.services import (
     MissingRoutePolicyError,
     ModuleNotProductionReadyError,
     RoutePathConflictError,
+    UnknownModuleRouteError,
     UnsafeRoutePathError,
     UnsafeUpstreamError,
-    UnknownModuleRouteError,
 )
 from apps.hosting.models import Module
 from ioarrhost.settings.env import ApisixConfig, GitHubConfig

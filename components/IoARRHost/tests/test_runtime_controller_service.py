@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import asyncio
-from copy import deepcopy
-from dataclasses import replace
 import gzip
 import json
-from pathlib import Path
 import tempfile
-from typing import Any
 import unittest
+from copy import deepcopy
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -37,7 +37,6 @@ from ioarrhost.runtime_controller_service.service import (
     RuntimeConflict,
     RuntimeReconciler,
 )
-
 
 DEPLOYMENT_ID = "9f4d7bfe-5466-4f51-a49e-47f60bb86425"
 

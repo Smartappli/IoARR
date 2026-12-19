@@ -1,4 +1,4 @@
-from .dev import *  # noqa: F401,F403
+from .dev import *
 
 # Keep tests self-contained and independent from external Redis/Valkey.
 SESSION_ENGINE = "django.contrib.sessions.backends.db"

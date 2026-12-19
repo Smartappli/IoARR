@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json as json_module
 import re
+from dataclasses import dataclass
 from typing import Any
 from urllib.parse import quote
 
@@ -10,7 +10,6 @@ import httpx
 from django.conf import settings
 
 from ioarrhost.settings.env import RuntimeControllerConfig
-
 
 ALLOWED_RUNTIME_STATES = {
     "pending",
@@ -218,42 +217,42 @@ class RuntimeControllerClient:
             "X-Request-ID": request_id,
         }
         try:
-            with httpx.Client(
-                base_url=self.config.base_url,
-                follow_redirects=False,
-                timeout=self.config.timeout_seconds,
-                trust_env=False,
-                verify=self.config.ca_file or True,
-            ) as client:
-                with client.stream(
+            with (
+                httpx.Client(
+                    base_url=self.config.base_url,
+                    follow_redirects=False,
+                    timeout=self.config.timeout_seconds,
+                    trust_env=False,
+                    verify=self.config.ca_file or True,
+                ) as client,
+                client.stream(
                     method,
                     path,
                     headers=headers,
                     json=json,
                     params=params,
-                ) as response:
-                    if response.status_code not in expected_statuses:
-                        raise RuntimeControllerError(
-                            "Runtime controller rejected the request "
-                            f"(HTTP {response.status_code}).",
-                            status_code=response.status_code,
-                        )
-                    content_type = (
-                        response.headers.get("content-type", "")
-                        .split(";", 1)[0]
-                        .strip()
+                ) as response,
+            ):
+                if response.status_code not in expected_statuses:
+                    raise RuntimeControllerError(
+                        "Runtime controller rejected the request "
+                        f"(HTTP {response.status_code}).",
+                        status_code=response.status_code,
                     )
-                    if content_type != "application/json":
+                content_type = (
+                    response.headers.get("content-type", "").split(";", 1)[0].strip()
+                )
+                if content_type != "application/json":
+                    raise RuntimeControllerError(
+                        "Runtime controller returned a non-JSON response."
+                    )
+                content = bytearray()
+                for chunk in response.iter_bytes():
+                    if len(content) + len(chunk) > MAX_CONTROLLER_RESPONSE_BYTES:
                         raise RuntimeControllerError(
-                            "Runtime controller returned a non-JSON response."
+                            "Runtime controller response is too large."
                         )
-                    content = bytearray()
-                    for chunk in response.iter_bytes():
-                        if len(content) + len(chunk) > MAX_CONTROLLER_RESPONSE_BYTES:
-                            raise RuntimeControllerError(
-                                "Runtime controller response is too large."
-                            )
-                        content.extend(chunk)
+                    content.extend(chunk)
         except httpx.HTTPError as exc:
             raise RuntimeControllerError(
                 "Runtime controller could not be reached.",

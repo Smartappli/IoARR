@@ -473,7 +473,9 @@ class RepositoryUnitTests(unittest.TestCase):
         self.assertIn("b4002eb9a6111de140b95e5a35c3f3bd552d51be", dockerfile)
         self.assertIn('test "$(git rev-parse HEAD)" = "${WILDFI_DECODER_GIT_REF}"', dockerfile)
         self.assertIn("WildFiDecoderStandalone.jar", dockerfile)
-        self.assertIn("cargo build --release --locked -p ioarriot-wildfi-decoder-runner", dockerfile)
+        self.assertIn(
+            "cargo build --release --locked -p ioarriot-wildfi-decoder-runner", dockerfile
+        )
         self.assertIn("COPY --from=runner-builder", dockerfile)
         self.assertIn("WILDFI_DECODER_RAW_INPUT", runner)
         self.assertIn("WILDFI_DECODER_MODE", runner)

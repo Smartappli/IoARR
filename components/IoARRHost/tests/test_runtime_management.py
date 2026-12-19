@@ -26,7 +26,6 @@ from apps.hosting.runtime_worker import RuntimeOperationProcessor
 from apps.hosting.versioning import publish_immutable_version
 from ioarrhost.settings.env import RuntimeControllerConfig
 
-
 ENABLED_CONTROLLER = RuntimeControllerConfig(
     base_url="https://runtime-controller.internal",
     token="test-runtime-controller-token",

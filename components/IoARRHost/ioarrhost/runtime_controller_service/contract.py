@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import json
 import re
-from typing import Any
 import uuid
+from dataclasses import dataclass
+from typing import Any
 
 from .config import ControllerSettings
-
 
 _COMPONENT_SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 _ENV_KEY = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")

@@ -40,6 +40,7 @@ from gps_data.models import (
 CHECK = TestCase()
 EMPTY_INGEST_TOKEN = str()
 TEST_INGEST_TOKEN = token_urlsafe(32)
+TEST_KAFKA_PASSWORD = token_urlsafe(32)
 
 
 @pytest.mark.parametrize(
@@ -83,7 +84,7 @@ def test_kafka_security_supports_sasl_ssl_and_mutual_tls() -> None:
         "IOARRDATA_KAFKA_SECURITY_PROTOCOL": "sasl_ssl",
         "IOARRDATA_KAFKA_SASL_MECHANISM": "SCRAM-SHA-512",
         "IOARRDATA_KAFKA_SASL_USERNAME": "ioarrdata",
-        "IOARRDATA_KAFKA_SASL_PASSWORD": "unit-secret",
+        "IOARRDATA_KAFKA_SASL_PASSWORD": TEST_KAFKA_PASSWORD,
         "IOARRDATA_KAFKA_SSL_CAFILE": "/run/secrets/kafka/ca.pem",
         "IOARRDATA_KAFKA_SSL_CERTFILE": "/run/secrets/kafka/client.pem",
         "IOARRDATA_KAFKA_SSL_KEYFILE": "/run/secrets/kafka/client.key",
@@ -99,7 +100,7 @@ def test_kafka_security_supports_sasl_ssl_and_mutual_tls() -> None:
             "security_protocol": "SASL_SSL",
             "sasl_mechanism": "SCRAM-SHA-512",
             "sasl_plain_username": "ioarrdata",
-            "sasl_plain_password": "unit-secret",
+            "sasl_plain_password": TEST_KAFKA_PASSWORD,
             "ssl_cafile": "/run/secrets/kafka/ca.pem",
             "ssl_certfile": "/run/secrets/kafka/client.pem",
             "ssl_keyfile": "/run/secrets/kafka/client.key",
@@ -148,7 +149,7 @@ def test_kafka_ssl_hostname_check_rejects_invalid_booleans(value: str) -> None:
         },
         {
             "IOARRDATA_KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
-            "IOARRDATA_KAFKA_SASL_PASSWORD": "unit-secret",
+            "IOARRDATA_KAFKA_SASL_PASSWORD": TEST_KAFKA_PASSWORD,
         },
     ],
 )
@@ -250,7 +251,7 @@ def test_deployment_checks_reject_insecure_ingestion_configuration() -> None:
     DATABASES={
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "PASSWORD": "database-secret",  # nosec B106 - test fixture.
+            "PASSWORD": token_urlsafe(32),
             "OPTIONS": {
                 "sslmode": "verify-full",
                 "sslrootcert": "/run/secrets/postgres/ca.crt",
@@ -282,7 +283,7 @@ def test_deployment_checks_accept_hardened_ingestion_configuration() -> None:
     DATABASES={
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "PASSWORD": "database-secret",  # nosec B106 - test fixture.
+            "PASSWORD": token_urlsafe(32),
             "OPTIONS": None,
         },
     },
@@ -626,7 +627,9 @@ def test_wildfi_gps_ingest_returns_a_public_error_for_conversion_failure() -> No
         "longitude": 5.0,
         "payload": {},
     }
-    with patch.object(GPSFix, "from_ioarriot_event", side_effect=ValueError("internal detail")):
+    with patch.object(
+        GPSFix, "from_ioarriot_event", side_effect=ValueError("internal detail")
+    ):
         response = APIClient().post("/api/ingest/wildfi/gps/", event, format="json")
 
     CHECK.assertEqual(response.status_code, 400)

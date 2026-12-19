@@ -6,7 +6,6 @@ from typing import Any
 from .config import ControllerSettings
 from .contract import Component, DesiredDeployment, canonical_json, payload_digest
 
-
 MANAGED_BY = "ioarrhost-runtime-controller"
 DEPLOYMENT_LABEL = "ioarr.io/runtime-deployment"
 COMPONENT_LABEL = "ioarr.io/runtime-component"
@@ -80,9 +79,7 @@ def state_config_map(
                 "ioarr.io/desired-generation": str(desired.generation),
                 "ioarr.io/release-digest": desired.release_digest,
                 "ioarr.io/last-request-id": request_id,
-                "ioarr.io/payload-digest": payload_digest(
-                    desired.normalized_payload
-                ),
+                "ioarr.io/payload-digest": payload_digest(desired.normalized_payload),
             },
         },
         "data": {

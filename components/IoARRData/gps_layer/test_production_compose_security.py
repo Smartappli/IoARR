@@ -18,8 +18,16 @@ def service_block(name: str) -> str:
 
 
 class ProductionComposeSecurityTests(unittest.TestCase):
-    def test_all_database_clients_verify_postgres_hostname_and_mount_ca_read_only(self) -> None:
-        for service in ("core", "gps", "sensor", "gps-ioarriot-consumer", "sensor-ioarriot-consumer"):
+    def test_all_database_clients_verify_postgres_hostname_and_mount_ca_read_only(
+        self,
+    ) -> None:
+        for service in (
+            "core",
+            "gps",
+            "sensor",
+            "gps-ioarriot-consumer",
+            "sensor-ioarriot-consumer",
+        ):
             with self.subTest(service=service):
                 block = service_block(service)
                 self.assertIn("DATABASE_SSLMODE: verify-full", block)

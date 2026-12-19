@@ -86,9 +86,9 @@ class KafkaPreflightTests(unittest.TestCase):
             [],
         )
 
-        configurations["topic"][DEFAULT_REQUIRED_TOPICS[0]][
-            "min.insync.replicas"
-        ] = {"value": "1"}
+        configurations["topic"][DEFAULT_REQUIRED_TOPICS[0]]["min.insync.replicas"] = {
+            "value": "1"
+        }
         configurations["topic"][DEFAULT_REQUIRED_TOPICS[1]][
             "unclean.leader.election.enable"
         ] = {"value": "true"}

@@ -38,7 +38,6 @@ from .serializers import (
     validate_runtime_secret_references,
 )
 
-
 IDEMPOTENCY_KEY_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$")
 
 

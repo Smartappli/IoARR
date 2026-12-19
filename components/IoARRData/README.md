@@ -149,7 +149,9 @@ docker compose --profile ioarriot up --build
 - `IOARRDATA_KAFKA_BOOTSTRAP_SERVERS` — default `kafka1:9092,kafka2:9092,kafka3:9092`.
 - `IOARRDATA_KAFKA_SECURITY_PROTOCOL=SASL_SSL` — For secure clusters set SASL credentials and certificate paths as in [`.env.example`](.env.example). Fallback values come from — IoARRIoT `KAFKA_*`.
 
-On Kubernetes each worker exposes internal port `9100`.
+Kafka workers listen on `127.0.0.1:9100` by default. To allow remote scraping, set
+`IOARRDATA_CONSUMER_METRICS_BIND` to an interface reachable from the monitoring network.
+The Kubernetes manifests already set this variable to `0.0.0.0` inside each pod.
 
 - `/healthz` — process only.
 - `/readyz` — recent successful Kafka poll and reachable database.
@@ -157,6 +159,10 @@ On Kubernetes each worker exposes internal port `9100`.
 - Settings — `IOARRDATA_CONSUMER_METRICS_PORT`, `IOARRDATA_CONSUMER_STALE_AFTER_SECONDS`, `IOARRDATA_CONSUMER_DATABASE_CHECK_INTERVAL_SECONDS`.
 
 An idle replica with no partition can remain ready during a rolling update. The capacity alert uses `ioarrdata_consumer_kafka_assigned` to detect when no replica has a partition.
+
+The Django metrics proxy connects directly to the configured loopback URLs for
+`/metrics/` and `/health/ready/`. Configure the final endpoints because the proxy
+returns HTTP 503 for redirects and other upstream responses besides HTTP 200.
 
 ## Ingestion contracts
 

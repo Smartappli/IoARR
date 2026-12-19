@@ -1,10 +1,10 @@
 """Least-privilege settings used only by the production migration Job."""
 
-from .base import *  # noqa: F401,F403
+from .base import *
 from .env import database_config
 
 DEBUG = False
-DATABASES = {"default": database_config(BASE_DIR, require_postgres=True)}  # noqa: F405
+DATABASES = {"default": database_config(BASE_DIR, require_postgres=True)}
 
 # The migration process never serves HTTP, signs sessions or handles user data. Keeping these
 # facilities process-local avoids granting it the runtime Valkey, OIDC, GitHub and APISIX secrets.

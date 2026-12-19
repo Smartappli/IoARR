@@ -15,15 +15,17 @@ repos:
       - id: trailing-whitespace
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.8
     hooks:
       - id: ruff-check
       - id: ruff-format
 
   - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.2
+    rev: v2.4.3
     hooks:
       - id: codespell
+        # The English dictionary flags valid words in the translated guides.
+        exclude: '^README\.(de|es|fr|nl|pt)\.md$'
         args:
           - --skip=*.po,*.lock
           - --ignore-words-list=registre,exemple,branche,groupes,Fonctions,Exemple,objets,liens,versionning,servie,persistant,environnement,persistance,projet,valide,syntaxe,installe,groupe,correspondant,reste,explicite,projets
@@ -33,6 +35,6 @@ repos:
       - id: validate-hosting-manifests
         name: Validate hosting manifests, Renovate and APISIX routes
         entry: python -c "import os, runpy; os.environ['HOSTING_MANIFEST_STRICT_IMAGES'] = 'true'; runpy.run_path('scripts/validate_hosting_manifests.py', run_name='__main__')"
-        language: system
+        language: python
         pass_filenames: false
         files: ^(manifests/|infra/apisix/|renovate\.json|scripts/validate_hosting_manifests\.py)

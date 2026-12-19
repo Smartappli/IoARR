@@ -6,7 +6,7 @@ import base64
 from dataclasses import dataclass
 import json
 import math
-from typing import Any
+from typing import Any, TypeGuard
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -231,7 +231,7 @@ class OIDCBearerAuthentication(BaseAuthentication):
         )
 
     @staticmethod
-    def _is_canonical_string(value: object) -> bool:
+    def _is_canonical_string(value: object) -> TypeGuard[str]:
         return bool(
             isinstance(value, str)
             and value

@@ -34,6 +34,10 @@ python_files = ["tests.py", "test_*.py", "*_tests.py"]
 [tool.mypy]
 ignore_missing_imports = true
 
+[tool.bandit.assert_used]
+# Pytest uses assert for test expectations. Keep all other checks on test code.
+skips = ["*/test_*.py", "*/tests.py", "*_tests.py"]
+
 [tool.ruff]
 extend-exclude = [
     "uv.lock",

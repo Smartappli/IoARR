@@ -1,8 +1,9 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APITestCase
-from unittest.mock import patch
 
 from apps.hosting.models import HostedApplication, Module, Tool
 
@@ -305,9 +306,11 @@ class HostingManagementApiTests(APITestCase):
     ) -> None:
         url = reverse("tools-versions", kwargs={"pk": self.tool.pk})
 
-        with patch.object(Tool, "save", side_effect=RuntimeError("save failed")):
-            with self.assertRaisesRegex(RuntimeError, "save failed"):
-                self.client.post(url, {"version": "4.0.0"}, format="json")
+        with (
+            patch.object(Tool, "save", side_effect=RuntimeError("save failed")),
+            self.assertRaisesRegex(RuntimeError, "save failed"),
+        ):
+            self.client.post(url, {"version": "4.0.0"}, format="json")
 
         self.tool.refresh_from_db()
         self.assertEqual(self.tool.current_version, "0.1.0")
@@ -322,18 +325,20 @@ class HostingManagementApiTests(APITestCase):
     ) -> None:
         url = reverse("applications-versions", kwargs={"pk": self.application.pk})
 
-        with patch.object(
-            HostedApplication,
-            "save",
-            side_effect=RuntimeError("save failed"),
+        with (
+            patch.object(
+                HostedApplication,
+                "save",
+                side_effect=RuntimeError("save failed"),
+            ),
+            self.assertRaisesRegex(RuntimeError, "save failed"),
         ):
-            with self.assertRaisesRegex(RuntimeError, "save failed"):
-                self.client.post(
-                    url,
-                    {"version": "4.0.0"},
-                    format="json",
-                    HTTP_IF_MATCH='"1"',
-                )
+            self.client.post(
+                url,
+                {"version": "4.0.0"},
+                format="json",
+                HTTP_IF_MATCH='"1"',
+            )
 
         self.application.refresh_from_db()
         self.assertEqual(self.application.current_version, "0.1.0")

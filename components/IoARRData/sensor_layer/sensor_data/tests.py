@@ -400,7 +400,11 @@ def test_wildfi_sensor_ingest_returns_a_public_error_for_conversion_failure() ->
         "timestamp": "2026-05-24T12:30:00Z",
         "payload": {},
     }
-    with patch.object(DecodedSensorEvent, "from_ioarriot_event", side_effect=ValueError("internal detail")):
+    with patch.object(
+        DecodedSensorEvent,
+        "from_ioarriot_event",
+        side_effect=ValueError("internal detail"),
+    ):
         response = APIClient().post("/api/ingest/wildfi/sensor/", event, format="json")
 
     CHECK.assertEqual(response.status_code, 400)
@@ -440,7 +444,9 @@ def test_wildfi_sensor_ingest_is_idempotent() -> None:
 
 
 @pytest.mark.django_db
-def test_repeated_measurements_are_kept_while_source_redelivery_is_deduplicated() -> None:
+def test_repeated_measurements_are_kept_while_source_redelivery_is_deduplicated() -> (
+    None
+):
     """Equal values at different times are events; one stable source ID is a retry."""
     client = APIClient()
     measurement = {

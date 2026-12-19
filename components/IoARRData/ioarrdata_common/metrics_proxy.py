@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 from http import HTTPStatus
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import ParseResult, urlparse
 
 
 MAX_METRICS_BYTES = 5 * 1024 * 1024
@@ -20,8 +20,9 @@ def _loopback_upstream_url(value: str, *, path: str, purpose: str) -> str:
     if (
         parsed.scheme != "http"
         or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
-        or parsed.username
-        or parsed.password
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.params
         or parsed.query
         or parsed.fragment
         or parsed.path != path
@@ -51,7 +52,10 @@ def host_header(value: str) -> str:
         or len(normalized) > 63
         or normalized[0] == "-"
         or normalized[-1] == "-"
-        or any(character not in "abcdefghijklmnopqrstuvwxyz0123456789-" for character in normalized)
+        or any(
+            character not in "abcdefghijklmnopqrstuvwxyz0123456789-"
+            for character in normalized
+        )
     ):
         raise argparse.ArgumentTypeError("host header must be one lowercase DNS label")
     return normalized
@@ -70,8 +74,8 @@ class MetricsProxyServer(ThreadingHTTPServer):
         upstream_host: str,
         timeout: float,
     ) -> None:
-        self.upstream = upstream
-        self.ready_upstream = ready_upstream
+        self.upstream = urlparse(loopback_metrics_url(upstream))
+        self.ready_upstream = urlparse(loopback_ready_url(ready_upstream))
         self.upstream_host = upstream_host
         self.upstream_timeout = timeout
         super().__init__(address, MetricsProxyHandler)
@@ -94,11 +98,13 @@ class MetricsProxyHandler(BaseHTTPRequestHandler):
                 "text/plain; charset=utf-8",
             )
             return
-        upstream = self.server.ready_upstream if path == "/readyz" else self.server.upstream
+        upstream = (
+            self.server.ready_upstream if path == "/readyz" else self.server.upstream
+        )
         byte_limit = MAX_READINESS_BYTES if path == "/readyz" else MAX_METRICS_BYTES
         try:
             body, content_type = self._fetch(upstream, byte_limit)
-        except (HTTPError, URLError, OSError, ValueError):
+        except HTTPException, OSError, ValueError:
             self._respond(
                 HTTPStatus.SERVICE_UNAVAILABLE,
                 b"metrics unavailable\n",
@@ -113,20 +119,26 @@ class MetricsProxyHandler(BaseHTTPRequestHandler):
     def do_HEAD(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
         self.do_GET()
 
-    def _fetch(self, upstream: str, byte_limit: int) -> tuple[bytes, str]:
-        request = Request(
-            upstream,
-            headers={
-                "Host": self.server.upstream_host,
-                "X-Forwarded-Proto": "https",
-            },
-        )
-        with urlopen(request, timeout=self.server.upstream_timeout) as response:
-            body = response.read(byte_limit + 1)
-            if len(body) > byte_limit:
-                raise ValueError("upstream response exceeds the configured bound")
-            content_type = response.headers.get_content_type()
-        return body, content_type
+    def _fetch(self, upstream: ParseResult, byte_limit: int) -> tuple[bytes, str]:
+        # Connect directly to the validated loopback server without following redirects.
+        with closing(
+            HTTPConnection(upstream.netloc, timeout=self.server.upstream_timeout)
+        ) as connection:
+            connection.request(
+                "GET",
+                upstream.path,
+                headers={
+                    "Host": self.server.upstream_host,
+                    "X-Forwarded-Proto": "https",
+                },
+            )
+            with connection.getresponse() as response:
+                if response.status != HTTPStatus.OK:
+                    raise ValueError("unexpected upstream response status")
+                body = response.read(byte_limit + 1)
+                if len(body) > byte_limit:
+                    raise ValueError("upstream response exceeds the configured bound")
+                return body, response.headers.get_content_type()
 
     def _respond(self, status: HTTPStatus, body: bytes, content_type: str) -> None:
         self.send_response(status)

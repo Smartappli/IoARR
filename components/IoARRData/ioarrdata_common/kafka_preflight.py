@@ -110,7 +110,7 @@ def validate_topic_configs(
         minimum_isr = config.get("min.insync.replicas", {}).get("value")
         try:
             configured_minimum_isr = int(minimum_isr)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             errors.append(f"{topic}: min.insync.replicas is missing or invalid")
         else:
             if configured_minimum_isr < minimum_in_sync_replicas:
@@ -185,7 +185,9 @@ def run_preflight() -> None:
         ),
     )
     if errors:
-        raise RuntimeError("Kafka production contract failed:\n- " + "\n- ".join(errors))
+        raise RuntimeError(
+            "Kafka production contract failed:\n- " + "\n- ".join(errors)
+        )
     print(
         "Kafka production contract passed for "
         f"{len(topics)} topics across {len(bootstrap_servers)} brokers.",

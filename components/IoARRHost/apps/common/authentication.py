@@ -12,7 +12,6 @@ from rest_framework.exceptions import AuthenticationFailed
 
 from .oidc import derive_oidc_acl_username
 
-
 DEFAULT_OIDC_GROUPS_CLAIM = "groups"
 FORBIDDEN_OIDC_GROUPS_CLAIMS = frozenset(
     {
@@ -148,7 +147,9 @@ class EnvBearerAuthentication(BaseAuthentication):
 
     @classmethod
     def _authenticate_oidc(cls, token: str) -> SettingsTokenUser | None:
-        endpoint = str(getattr(settings, "IOARRHOST_OIDC_INTROSPECTION_URL", "")).strip()
+        endpoint = str(
+            getattr(settings, "IOARRHOST_OIDC_INTROSPECTION_URL", "")
+        ).strip()
         if not endpoint:
             return None
 

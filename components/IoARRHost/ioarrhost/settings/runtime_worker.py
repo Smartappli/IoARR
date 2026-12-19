@@ -1,6 +1,6 @@
 """Minimal production settings for the isolated runtime-operation worker."""
 
-from .base import *  # noqa: F401,F403
+from .base import *
 from .env import (
     cache_config,
     database_config,
@@ -9,14 +9,13 @@ from .env import (
     runtime_controller_config,
 )
 
-
 DEBUG = False
 ALLOWED_HOSTS = []
-DATABASES = {"default": database_config(BASE_DIR, require_postgres=True)}  # noqa: F405
+DATABASES = {"default": database_config(BASE_DIR, require_postgres=True)}
 SECRET_KEY = get_secret_env("DJANGO_SECRET_KEY", allow_placeholder=False)
 
 PRODUCTION_CACHE = cache_config(require_tls=True)
-CACHES["default"]["LOCATION"] = PRODUCTION_CACHE.valkey_url  # noqa: F405
+CACHES["default"]["LOCATION"] = PRODUCTION_CACHE.valkey_url
 
 RUNTIME_ENABLED = (
     get_env("IOARRHOST_RUNTIME_ENABLED", "false").strip().lower() == "true"

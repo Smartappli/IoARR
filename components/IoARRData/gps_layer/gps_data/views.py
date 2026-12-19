@@ -71,7 +71,7 @@ class GPSSensorDetailView(RetrieveUpdateDestroyAPIView):
                 if any(manager.exists() for manager in related_managers):
                     return Response(conflict, status=status.HTTP_409_CONFLICT)
                 self.perform_destroy(sensor)
-        except (ProtectedError, IntegrityError):
+        except ProtectedError, IntegrityError:
             return Response(conflict, status=status.HTTP_409_CONFLICT)
         return Response(status=status.HTTP_204_NO_CONTENT)
 

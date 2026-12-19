@@ -8,7 +8,6 @@ import httpx
 
 from .config import ControllerSettings
 
-
 MAX_KUBERNETES_RESPONSE_BYTES = 2 * 1024 * 1024
 
 _RESOURCE_ENDPOINTS = {
@@ -322,51 +321,51 @@ class KubernetesClient:
         if content_type:
             headers["Content-Type"] = content_type
         try:
-            async with httpx.AsyncClient(
-                base_url=self.settings.kubernetes_url,
-                verify=str(self.settings.kubernetes_ca_file),
-                timeout=self.settings.request_timeout_seconds,
-                follow_redirects=False,
-                trust_env=False,
-                transport=self.transport,
-            ) as client:
-                async with client.stream(
+            async with (
+                httpx.AsyncClient(
+                    base_url=self.settings.kubernetes_url,
+                    verify=str(self.settings.kubernetes_ca_file),
+                    timeout=self.settings.request_timeout_seconds,
+                    follow_redirects=False,
+                    trust_env=False,
+                    transport=self.transport,
+                ) as client,
+                client.stream(
                     method,
                     path,
                     headers=headers,
                     params=params,
                     content=content,
-                ) as streamed_response:
-                    declared_length = streamed_response.headers.get("content-length")
-                    if declared_length:
-                        try:
-                            too_large = (
-                                int(declared_length) > MAX_KUBERNETES_RESPONSE_BYTES
-                            )
-                        except ValueError:
-                            too_large = False
-                        if too_large:
-                            raise KubernetesApiError(
-                                "The Kubernetes API response is too large."
-                            )
-                    body = bytearray()
-                    async for chunk in streamed_response.aiter_bytes():
-                        remaining = MAX_KUBERNETES_RESPONSE_BYTES + 1 - len(body)
-                        body.extend(chunk[:remaining])
-                        if len(body) > MAX_KUBERNETES_RESPONSE_BYTES:
-                            raise KubernetesApiError(
-                                "The Kubernetes API response is too large."
-                            )
-                    response = httpx.Response(
-                        streamed_response.status_code,
-                        headers={
-                            key: value
-                            for key, value in streamed_response.headers.items()
-                            if key.lower() not in {"content-encoding", "content-length"}
-                        },
-                        content=bytes(body),
-                        request=streamed_response.request,
-                    )
+                ) as streamed_response,
+            ):
+                declared_length = streamed_response.headers.get("content-length")
+                if declared_length:
+                    try:
+                        too_large = int(declared_length) > MAX_KUBERNETES_RESPONSE_BYTES
+                    except ValueError:
+                        too_large = False
+                    if too_large:
+                        raise KubernetesApiError(
+                            "The Kubernetes API response is too large."
+                        )
+                body = bytearray()
+                async for chunk in streamed_response.aiter_bytes():
+                    remaining = MAX_KUBERNETES_RESPONSE_BYTES + 1 - len(body)
+                    body.extend(chunk[:remaining])
+                    if len(body) > MAX_KUBERNETES_RESPONSE_BYTES:
+                        raise KubernetesApiError(
+                            "The Kubernetes API response is too large."
+                        )
+                response = httpx.Response(
+                    streamed_response.status_code,
+                    headers={
+                        key: value
+                        for key, value in streamed_response.headers.items()
+                        if key.lower() not in {"content-encoding", "content-length"}
+                    },
+                    content=bytes(body),
+                    request=streamed_response.request,
+                )
         except httpx.HTTPError as exc:
             raise KubernetesApiError(
                 "The Kubernetes API could not be reached."

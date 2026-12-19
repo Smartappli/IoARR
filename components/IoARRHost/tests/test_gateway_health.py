@@ -1,7 +1,9 @@
 from unittest.mock import patch
 
+from django.db import DatabaseError
 from django.test import TestCase
 from django.urls import reverse
+from redis.exceptions import RedisError
 
 
 class GatewayHealthTests(TestCase):
@@ -60,6 +62,15 @@ class GatewayHealthTests(TestCase):
         self.assertEqual(response.json()["database"], "available")
         self.assertEqual(response.json()["cache"], "unavailable")
         self.assertNotIn("detail", response.json())
+
+    @patch("apps.gateway.views._cache_is_ready", side_effect=RedisError)
+    @patch("apps.gateway.views._database_is_ready", side_effect=DatabaseError)
+    def test_readiness_reports_both_backend_failures(self, *_checks):
+        response = self.client.get(reverse("gateway-health-ready"))
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["database"], "unavailable")
+        self.assertEqual(response.json()["cache"], "unavailable")
 
     @patch("apps.gateway.views._cache_is_ready", return_value=True)
     @patch("apps.gateway.views._database_is_ready", return_value=True)

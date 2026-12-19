@@ -2,11 +2,11 @@ import logging
 import re
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import Group
-from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
@@ -21,7 +21,6 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.permissions import IsStaffOrAuthenticatedReadOnly
 from apps.common.events import publish_event
 from apps.common.events.subjects import (
     HOSTING_APPLICATION_CREATED,
@@ -39,6 +38,7 @@ from apps.common.events.subjects import (
     HOSTING_TOOL_UPDATED,
     HOSTING_TOOL_VERSION_RELEASED,
 )
+from apps.common.permissions import IsStaffOrAuthenticatedReadOnly
 
 from .discovery import (
     auto_discover_tools_and_applications,

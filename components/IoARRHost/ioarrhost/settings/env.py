@@ -260,7 +260,9 @@ def runtime_controller_config(
         parsed = urlsplit(base_url)
         port = parsed.port
     except ValueError as exc:
-        raise RuntimeError("IOARRHOST_RUNTIME_CONTROLLER_URL is not a valid URL.") from exc
+        raise RuntimeError(
+            "IOARRHOST_RUNTIME_CONTROLLER_URL is not a valid URL."
+        ) from exc
     if (
         parsed.scheme.lower() not in {"http", "https"}
         or not parsed.hostname
@@ -276,7 +278,9 @@ def runtime_controller_config(
             "credentials, query or fragment."
         )
     if require_tls and parsed.scheme.lower() != "https":
-        raise RuntimeError("IOARRHOST_RUNTIME_CONTROLLER_URL must use HTTPS in production.")
+        raise RuntimeError(
+            "IOARRHOST_RUNTIME_CONTROLLER_URL must use HTTPS in production."
+        )
     if ca_file:
         ca_path = Path(ca_file)
         if parsed.scheme.lower() != "https":

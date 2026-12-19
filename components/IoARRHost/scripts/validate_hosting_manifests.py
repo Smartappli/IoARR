@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS_DIR = ROOT / "manifests"
 APISIX_ROUTES_FILE = ROOT / "infra" / "apisix" / "routes.json"

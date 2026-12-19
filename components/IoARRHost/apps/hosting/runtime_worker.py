@@ -3,8 +3,9 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+from collections.abc import Callable
 from datetime import timedelta
-from typing import Any, Callable
+from typing import Any
 
 from django.core.cache import cache
 from django.db import transaction
@@ -19,7 +20,6 @@ from .runtime_controller import (
     RuntimeLogs,
     RuntimeSnapshot,
 )
-
 
 TRANSITIONAL_STATES = {"pending", "reconciling", "deleting"}
 MAX_CONTROLLER_FAILURES = 5

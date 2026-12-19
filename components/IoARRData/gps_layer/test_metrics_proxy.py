@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
 import unittest
-from urllib.error import HTTPError
-from urllib.request import urlopen
+from unittest.mock import patch
 
 from ioarrdata_common.metrics_proxy import (
     MetricsProxyServer,
@@ -27,7 +28,10 @@ class _UpstreamHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        if self.path == "/health/ready/" and self.headers.get("Host") == "ioarrdata-gps":
+        if (
+            self.path == "/health/ready/"
+            and self.headers.get("Host") == "ioarrdata-gps"
+        ):
             body = b'{"status":"ok","database":"available"}\n'
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -44,13 +48,15 @@ class _UpstreamHandler(BaseHTTPRequestHandler):
 class MetricsProxyTests(unittest.TestCase):
     def setUp(self) -> None:
         self.upstream = ThreadingHTTPServer(("127.0.0.1", 0), _UpstreamHandler)
-        upstream_thread = threading.Thread(target=self.upstream.serve_forever, daemon=True)
+        upstream_thread = threading.Thread(
+            target=self.upstream.serve_forever, daemon=True
+        )
         upstream_thread.start()
-        upstream_host, upstream_port = self.upstream.server_address
+        upstream = f"http://127.0.0.1:{self.upstream.server_port}"
         self.proxy = MetricsProxyServer(
             ("127.0.0.1", 0),
-            f"http://{upstream_host}:{upstream_port}/metrics/",
-            f"http://{upstream_host}:{upstream_port}/health/ready/",
+            f"{upstream}/metrics/",
+            f"{upstream}/health/ready/",
             "ioarrdata-gps",
             1.0,
         )
@@ -64,14 +70,39 @@ class MetricsProxyTests(unittest.TestCase):
         self.upstream.server_close()
 
     def test_proxy_exposes_metrics_but_never_application_paths(self) -> None:
-        host, port = self.proxy.server_address
-        with urlopen(f"http://{host}:{port}/metrics", timeout=2) as response:
-            self.assertEqual(response.read(), b"ioarrdata_test_metric 1\n")
-        with urlopen(f"http://{host}:{port}/readyz", timeout=2) as response:
-            self.assertEqual(response.status, 200)
-        with self.assertRaises(HTTPError) as raised:
-            urlopen(f"http://{host}:{port}/api/wildfi/gps/", timeout=2)
-        self.assertEqual(raised.exception.code, 404)
+        with closing(
+            HTTPConnection("127.0.0.1", self.proxy.server_port, timeout=2)
+        ) as client:
+            client.request("GET", "/metrics")
+            with client.getresponse() as response:
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.read(), b"ioarrdata_test_metric 1\n")
+            client.request("GET", "/readyz")
+            with client.getresponse() as response:
+                self.assertEqual(response.status, 200)
+            client.request("GET", "/api/wildfi/gps/")
+            with client.getresponse() as response:
+                self.assertEqual(response.status, 404)
+
+    def test_proxy_does_not_follow_upstream_redirects(self) -> None:
+        paths: list[str] = []
+
+        def redirect(handler: _UpstreamHandler) -> None:
+            paths.append(handler.path)
+            handler.send_response(302)
+            handler.send_header("Location", "/health/ready/")
+            handler.end_headers()
+
+        with (
+            patch.object(_UpstreamHandler, "do_GET", redirect),
+            closing(
+                HTTPConnection("127.0.0.1", self.proxy.server_port, timeout=2)
+            ) as client,
+        ):
+            client.request("GET", "/metrics")
+            with client.getresponse() as response:
+                self.assertEqual(response.status, 503)
+        self.assertEqual(paths, ["/metrics/"])
 
     def test_upstream_must_be_explicit_loopback_metrics_path(self) -> None:
         self.assertEqual(
@@ -84,11 +115,16 @@ class MetricsProxyTests(unittest.TestCase):
         )
         for value in (
             "https://127.0.0.1:7001/metrics/",
+            "http://@127.0.0.1:7001/metrics/",
+            "http://127.0.0.1:7001/metrics/;extra",
             "http://ioarrdata-gps:7001/metrics/",
             "http://127.0.0.1:7001/api/wildfi/gps/",
         ):
-            with self.subTest(value=value), self.assertRaises(
-                argparse.ArgumentTypeError,
+            with (
+                self.subTest(value=value),
+                self.assertRaises(
+                    argparse.ArgumentTypeError,
+                ),
             ):
                 loopback_metrics_url(value)
         for value in (
@@ -96,14 +132,20 @@ class MetricsProxyTests(unittest.TestCase):
             "http://ioarrdata-gps:7001/health/ready/",
             "http://127.0.0.1:7001/metrics/",
         ):
-            with self.subTest(value=value), self.assertRaises(
-                argparse.ArgumentTypeError,
+            with (
+                self.subTest(value=value),
+                self.assertRaises(
+                    argparse.ArgumentTypeError,
+                ),
             ):
                 loopback_ready_url(value)
         self.assertEqual(host_header("ioarrdata-gps"), "ioarrdata-gps")
         for value in ("", "IoARRData GPS", "-ioarrdata"):
-            with self.subTest(value=value), self.assertRaises(
-                argparse.ArgumentTypeError,
+            with (
+                self.subTest(value=value),
+                self.assertRaises(
+                    argparse.ArgumentTypeError,
+                ),
             ):
                 host_header(value)
 

@@ -1,20 +1,19 @@
 from __future__ import annotations
 
+import logging
+import threading
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import logging
-import threading
-import time
-from typing import Callable
 
 from django.db import close_old_connections
 from django.db.models import Count, Min, Q, Sum
 from django.utils import timezone
 
 from .models import RuntimeDeployment, RuntimeOperation
-
 
 logger = logging.getLogger(__name__)
 
@@ -297,7 +296,7 @@ def _handler_for(health: RuntimeWorkerHealth) -> type[BaseHTTPRequestHandler]:
         server_version = "IoARRHostRuntimeWorker"
         sys_version = ""
 
-        def do_GET(self) -> None:  # noqa: N802 - stdlib handler API
+        def do_GET(self) -> None:
             if self.path == "/health/live":
                 live = health.is_live()
                 status = HTTPStatus.OK if live else HTTPStatus.SERVICE_UNAVAILABLE
@@ -348,7 +347,7 @@ def _handler_for(health: RuntimeWorkerHealth) -> type[BaseHTTPRequestHandler]:
     return RuntimeWorkerRequestHandler
 
 
-def _sample(name: str, value: float | int, **labels: str) -> str:
+def _sample(name: str, value: float, **labels: str) -> str:
     suffix = ""
     if labels:
         rendered = ",".join(

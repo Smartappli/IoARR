@@ -401,7 +401,7 @@ def start_consumer_metrics_server(
     )
     server = ConsumerMetricsServer(
         metrics,
-        os.environ.get("IOARRDATA_CONSUMER_METRICS_BIND", "0.0.0.0"),
+        os.environ.get("IOARRDATA_CONSUMER_METRICS_BIND", "127.0.0.1"),
         _port_env("IOARRDATA_CONSUMER_METRICS_PORT", 9100),
     )
     server.start()

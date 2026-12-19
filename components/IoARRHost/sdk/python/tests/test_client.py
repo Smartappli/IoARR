@@ -2,7 +2,6 @@ import unittest
 from unittest.mock import patch
 
 import httpx
-
 from ioarrhost_sdk import IoARRHostClient
 
 

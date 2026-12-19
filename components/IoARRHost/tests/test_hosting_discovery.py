@@ -320,17 +320,18 @@ class HostingDiscoveryTests(TestCase):
     def test_autodiscover_rejects_a_non_object_json_manifest(self):
         with TemporaryDirectory() as tmpdir:
             base = Path(tmpdir)
-            (base / "modules").mkdir(parents=True)
-            (base / "modules" / "invalid.json").write_text(
-                json.dumps(["not", "an", "object"]),
-                encoding="utf-8",
-            )
+            for directory in ("modules", "tools", "applications"):
+                (base / directory).mkdir()
+                (base / directory / "invalid.json").write_text(
+                    json.dumps(["not", "an", "object"]),
+                    encoding="utf-8",
+                )
 
             report = auto_discover_tools_and_applications(manifests_dir=base)
 
         self.assertTrue(report.rolled_back)
         self.assertEqual(report.errors, [public_autodiscovery_error()])
-        self.assertEqual(report.error_count, 1)
+        self.assertEqual(report.error_count, 3)
 
     def test_autodiscover_uses_the_configured_project_directory(self):
         with TemporaryDirectory() as tmpdir:

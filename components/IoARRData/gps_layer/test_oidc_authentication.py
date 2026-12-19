@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+from secrets import token_urlsafe
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs
 from urllib.request import Request
@@ -20,14 +21,15 @@ from ioarrdata_common.authentication import (
 )
 
 
+INTROSPECTION_URL = "https://identity.example.test/oauth2/introspect"
+TEST_CLIENT_SECRET = token_urlsafe(32)
+TEST_INGEST_TOKEN = token_urlsafe(32)
 OIDC_SETTINGS = {
-    "IOARRDATA_OIDC_INTROSPECTION_URL": (
-        "https://identity.example.test/oauth2/introspect"
-    ),
+    "IOARRDATA_OIDC_INTROSPECTION_URL": INTROSPECTION_URL,
     "IOARRDATA_OIDC_ISSUER": "https://identity.example.test/realms/ioarr",
     "IOARRDATA_OIDC_AUDIENCE": "ioarr-production",
     "IOARRDATA_OIDC_CLIENT_ID": "ioarrdata",
-    "IOARRDATA_OIDC_CLIENT_SECRET": "test-client-secret",  # nosec B105
+    "IOARRDATA_OIDC_CLIENT_SECRET": TEST_CLIENT_SECRET,
     "IOARRDATA_OIDC_GROUPS_CLAIM": "groups",
     "IOARRDATA_OIDC_READ_GROUPS": ("ioarr-readers",),
     "IOARRDATA_OIDC_ADMIN_GROUPS": ("ioarr-admins",),
@@ -104,7 +106,7 @@ def test_oidc_admin_can_list_gps_and_uses_confidential_introspection(
     scheme, encoded_credentials = request.get_header("Authorization").split()
     assert scheme == "Basic"
     assert base64.b64decode(encoded_credentials).decode() == (
-        "ioarrdata:test-client-secret"
+        f"ioarrdata:{TEST_CLIENT_SECRET}"
     )
     assert mocked_open.call_args.kwargs["timeout"] == 2.0
 
@@ -274,7 +276,7 @@ def test_reserved_groups_claim_configuration_fails_before_network(
                 "https://identity.example.test/introspect?relay=forbidden"
             )
         },
-        {"IOARRDATA_OIDC_CLIENT_SECRET": ""},
+        {"IOARRDATA_OIDC_CLIENT_SECRET": ""},  # nosec B105
         {"IOARRDATA_OIDC_ADMIN_GROUPS": ("ioarr-readers",)},
         {"IOARRDATA_OIDC_TIMEOUT_SECONDS": 0},
     ],
@@ -304,7 +306,7 @@ def test_invalid_oidc_configuration_fails_before_network(
 
 
 @pytest.mark.django_db
-@override_settings(**OIDC_SETTINGS, IOARRDATA_INGEST_TOKEN="ingest-test-token")
+@override_settings(**OIDC_SETTINGS, IOARRDATA_INGEST_TOKEN=TEST_INGEST_TOKEN)
 @patch("ioarrdata_common.authentication._open_introspection_request")
 def test_existing_ingestion_token_boundary_ignores_oidc_authentication(
     mocked_open: Mock,
@@ -322,7 +324,7 @@ def test_existing_ingestion_token_boundary_ignores_oidc_authentication(
         },
         format="json",
         HTTP_AUTHORIZATION="Bearer deliberately-not-introspected",
-        HTTP_X_IOARRDATA_INGEST_TOKEN="ingest-test-token",
+        HTTP_X_IOARRDATA_INGEST_TOKEN=TEST_INGEST_TOKEN,
     )
 
     assert response.status_code == 201
@@ -333,7 +335,7 @@ def test_oidc_redirect_handler_rejects_cross_endpoint_relay() -> None:
     """Redirects cannot relay the bearer or Basic credentials to another URL."""
 
     request = Request(
-        OIDC_SETTINGS["IOARRDATA_OIDC_INTROSPECTION_URL"],
+        INTROSPECTION_URL,
         headers={"Authorization": "Basic test-credentials"},
         method="POST",
     )

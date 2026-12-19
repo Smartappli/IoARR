@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from collections import defaultdict
 import threading
 import time
+from collections import defaultdict
 
 
 class RuntimeControllerMetrics:
@@ -87,7 +87,7 @@ class RuntimeControllerMetrics:
         return ("\n".join(lines) + "\n").encode("utf-8")
 
 
-def _sample(name: str, value: float | int, **labels: str) -> str:
+def _sample(name: str, value: float, **labels: str) -> str:
     suffix = ""
     if labels:
         rendered = ",".join(

@@ -2,8 +2,9 @@ import hashlib
 import uuid
 
 from django.core.cache import cache, caches
-from django.db import connections
+from django.db import DatabaseError, connections
 from django.utils.translation import gettext as _
+from redis.exceptions import RedisError
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
@@ -23,8 +24,8 @@ from .services import (
     GitHubService,
     InvalidRoutePreviewEtagError,
     ModuleNotProductionReadyError,
-    RoutePublicationError,
     RoutePreviewRequiredError,
+    RoutePublicationError,
     StaleRoutePreviewError,
     normalize_module_slug,
 )
@@ -80,7 +81,7 @@ class ReadyHealthView(APIView):
         ):
             try:
                 available = check()
-            except Exception:  # Dependency clients expose heterogeneous failures.
+            except (DatabaseError, RedisError, OSError):
                 available = False
             dependencies[name] = "available" if available else "unavailable"
 

@@ -1,17 +1,18 @@
 from __future__ import annotations
 
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from http.client import HTTPConnection
 import os
 import unittest
 from unittest.mock import patch
-from urllib.error import HTTPError
-from urllib.request import urlopen
 
 from ioarrdata_common.consumer_observability import (
     ConsumerMetrics,
     ConsumerMetricsServer,
     positive_float,
     positive_float_env,
+    start_consumer_metrics_server,
 )
 
 
@@ -130,21 +131,36 @@ class ConsumerObservabilityTests(unittest.TestCase):
         ):
             self.assertFalse(metrics.is_ready())
 
+    def test_metrics_bind_defaults_to_loopback_and_accepts_explicit_bind(self) -> None:
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch(
+                "ioarrdata_common.consumer_observability.ConsumerMetricsServer"
+            ) as server,
+        ):
+            metrics, _ = start_consumer_metrics_server("gps")
+            server.assert_called_once_with(metrics, "127.0.0.1", 9100)
+
+            os.environ["IOARRDATA_CONSUMER_METRICS_BIND"] = "127.0.0.2"
+            metrics, _ = start_consumer_metrics_server("gps")
+            server.assert_called_with(metrics, "127.0.0.2", 9100)
+
     def test_http_server_keeps_liveness_dependency_free(self) -> None:
         metrics = ConsumerMetrics("gps")
         server = ConsumerMetricsServer(metrics, "127.0.0.1", 0)
         server.start()
-        host, port = server.address
-        try:
-            with urlopen(f"http://{host}:{port}/healthz", timeout=2) as response:
+        self.addCleanup(server.stop)
+        with closing(HTTPConnection(*server.address, timeout=2)) as client:
+            client.request("GET", "/healthz")
+            with client.getresponse() as response:
                 self.assertEqual(response.status, 200)
-            with self.assertRaises(HTTPError) as raised:
-                urlopen(f"http://{host}:{port}/readyz", timeout=2)
-            self.assertEqual(raised.exception.code, 503)
-            with urlopen(f"http://{host}:{port}/metrics", timeout=2) as response:
+            client.request("GET", "/readyz")
+            with client.getresponse() as response:
+                self.assertEqual(response.status, 503)
+            client.request("GET", "/metrics")
+            with client.getresponse() as response:
+                self.assertEqual(response.status, 200)
                 self.assertIn(b"ioarrdata_consumer_ready", response.read())
-        finally:
-            server.stop()
 
     def test_positive_float_environment_is_fail_closed(self) -> None:
         with patch.dict(os.environ, {"TEST_POSITIVE_FLOAT": "0"}):

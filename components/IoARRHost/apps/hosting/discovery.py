@@ -68,7 +68,7 @@ def _read_manifest(
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         msg = _("%(path)s: manifest root must be a JSON object") % {"path": path}
-        raise ValueError(msg)
+        raise TypeError(msg)
     for field in required_fields:
         if not data.get(field):
             msg = _("%(path)s: missing required field '%(field)s'") % {
@@ -211,7 +211,7 @@ def auto_discover_tools_and_applications(
                     file_path,
                     extra={"missing_module_slugs": missing},
                 )
-        except ValueError as exc:
+        except (TypeError, ValueError) as exc:
             report.add_error()
             logger.warning(
                 "Hosting autodiscovery rejected tool manifest %s with %s",
@@ -282,7 +282,7 @@ def auto_discover_tools_and_applications(
                     file_path,
                     extra={"missing_module_slugs": missing},
                 )
-        except ValueError as exc:
+        except (TypeError, ValueError) as exc:
             report.add_error()
             logger.warning(
                 "Hosting autodiscovery rejected application manifest %s with %s",

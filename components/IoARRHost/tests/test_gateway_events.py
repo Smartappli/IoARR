@@ -178,7 +178,9 @@ class GatewayEventPublishingTests(SimpleTestCase):
         response = SyncGitHubView.as_view()(request)
 
         self.assertEqual(response.status_code, 404)
-        self.assertEqual(response.data["detail"], "No commit was found for this branch.")
+        self.assertEqual(
+            response.data["detail"], "No commit was found for this branch."
+        )
 
     @patch("apps.gateway.views.GitHubService")
     def test_sync_github_rejects_a_non_string_branch(self, github_service_cls):

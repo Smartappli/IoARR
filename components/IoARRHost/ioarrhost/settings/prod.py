@@ -1,4 +1,4 @@
-from .base import *  # noqa: F401,F403
+from .base import *
 from .env import (
     apisix_config,
     cache_config,
@@ -13,7 +13,7 @@ from .env import (
 )
 
 DEBUG = False
-DATABASES = {"default": database_config(BASE_DIR, require_postgres=True)}  # noqa: F405
+DATABASES = {"default": database_config(BASE_DIR, require_postgres=True)}
 SECRET_KEY = get_secret_env("DJANGO_SECRET_KEY", allow_placeholder=False)
 ALLOWED_HOSTS = list(get_required_csv_env("DJANGO_ALLOWED_HOSTS"))
 if "*" in ALLOWED_HOSTS:
@@ -31,7 +31,7 @@ GITHUB = github_config(require_secrets=True)
 APISIX = apisix_config(require_secrets=True)
 RUNTIME_CONTROLLER = runtime_controller_config(require_tls=True)
 PRODUCTION_CACHE = cache_config(require_tls=True)
-CACHES["default"]["LOCATION"] = PRODUCTION_CACHE.valkey_url  # noqa: F405
+CACHES["default"]["LOCATION"] = PRODUCTION_CACHE.valkey_url
 IOARRHOST_API_TOKENS = get_secret_csv_env(
     "IOARRHOST_API_TOKENS",
     allow_placeholder=False,

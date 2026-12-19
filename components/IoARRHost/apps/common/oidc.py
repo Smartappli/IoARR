@@ -25,7 +25,9 @@ def validate_canonical_oidc_issuer(value: str) -> str:
     """Require one unambiguous HTTPS representation of an OIDC issuer URL."""
 
     if not value or value != value.strip():
-        raise OIDCValidationError("The OIDC issuer must not be empty or padded with whitespace.")
+        raise OIDCValidationError(
+            "The OIDC issuer must not be empty or padded with whitespace."
+        )
 
     try:
         parsed = urlsplit(value)
@@ -42,7 +44,9 @@ def validate_canonical_oidc_issuer(value: str) -> str:
     if "%" in parsed.netloc:
         raise OIDCValidationError("The OIDC issuer host must not use percent encoding.")
     if parsed.query or parsed.fragment:
-        raise OIDCValidationError("The OIDC issuer must not contain a query or fragment.")
+        raise OIDCValidationError(
+            "The OIDC issuer must not contain a query or fragment."
+        )
     if port == 443:
         raise OIDCValidationError("The OIDC issuer must omit the default HTTPS port.")
     if "\\" in parsed.path or "//" in parsed.path:
@@ -98,7 +102,9 @@ def validate_approved_oidc_issuer(value: str, approved_value: str) -> str:
             "runtime issuer configuration is invalid."
         ) from exc
     if requested != approved:
-        raise OIDCValidationError("The OIDC issuer is not approved for this deployment.")
+        raise OIDCValidationError(
+            "The OIDC issuer is not approved for this deployment."
+        )
     return requested
 
 
@@ -110,5 +116,7 @@ def validate_oidc_subject(value: str) -> str:
             "The OIDC subject must not be empty or padded with whitespace."
         )
     if "\0" in value:
-        raise OIDCValidationError("The OIDC subject contains an invalid null character.")
+        raise OIDCValidationError(
+            "The OIDC subject contains an invalid null character."
+        )
     return value

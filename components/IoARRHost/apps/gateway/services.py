@@ -223,7 +223,7 @@ def _validated_dns_hostname(value: object, *, label: str) -> str:
     host = raw_host.casefold()
     if raw_host != raw_host.strip() or not host or len(host) > 253:
         raise UnsafeUpstreamError(f"{label} must be a strict DNS hostname")
-    if host.endswith(".") or host == "localhost" or host.endswith(".localhost"):
+    if host == "localhost" or host.endswith((".", ".localhost")):
         raise UnsafeUpstreamError(f"{label} cannot target localhost")
     try:
         ipaddress.ip_address(host)
@@ -282,7 +282,9 @@ class GitHubService:
         branch: str = "main",
         repository_full_name: str | None = None,
     ) -> dict | None:
-        selected = (repository_full_name or self.expected_repository_full_name()).strip()
+        selected = (
+            repository_full_name or self.expected_repository_full_name()
+        ).strip()
         repository = next(
             (
                 candidate

@@ -1,7 +1,7 @@
-from django.http import Http404
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import Group, Permission
+from django.http import Http404
 from django.views.generic import TemplateView
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.decorators import action
@@ -13,7 +13,6 @@ from apps.common.events.subjects import IAM_OIDC_ACL_IDENTITY_DEPROVISIONED
 from apps.common.permissions import IsSuperUser
 
 from .models import OIDCAclIdentity
-
 from .serializers import (
     GroupSerializer,
     OIDCAclIdentityProvisionSerializer,

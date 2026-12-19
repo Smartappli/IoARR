@@ -317,9 +317,7 @@ class IamSecurityTests(APITestCase):
         self.assertEqual(response.status_code, 403)
 
 
-@override_settings(
-    IOARRHOST_OIDC_ISSUER="https://identity.example.test/realms/ioarr"
-)
+@override_settings(IOARRHOST_OIDC_ISSUER="https://identity.example.test/realms/ioarr")
 class OIDCAclIdentityProvisioningTests(APITestCase):
     endpoint_name = "iam-oidc-identities-list"
     issuer = "https://identity.example.test/realms/ioarr"
@@ -486,8 +484,10 @@ class OIDCAclIdentityProvisioningTests(APITestCase):
         self.assertEqual(
             response.data["issuer"],
             [
-                "OIDC identity provisioning is unavailable because no approved "
-                "runtime issuer is configured."
+                (
+                    "OIDC identity provisioning is unavailable because no approved "
+                    "runtime issuer is configured."
+                )
             ],
         )
         self.assertFalse(OIDCAclIdentity.objects.exists())
@@ -500,8 +500,10 @@ class OIDCAclIdentityProvisioningTests(APITestCase):
         self.assertEqual(
             response.data["issuer"],
             [
-                "OIDC identity provisioning is unavailable because the approved "
-                "runtime issuer configuration is invalid."
+                (
+                    "OIDC identity provisioning is unavailable because the approved "
+                    "runtime issuer configuration is invalid."
+                )
             ],
         )
         self.assertFalse(OIDCAclIdentity.objects.exists())

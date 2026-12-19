@@ -18,25 +18,34 @@ class OneShotWorkerTests(TestCase):
 class WorkerCommandTests(SimpleTestCase):
     def test_polling_worker_reports_heartbeats_and_closes_monitor_on_failure(self):
         with (
-            patch.object(worker, "RuntimeOperationProcessor", autospec=True) as processor,
+            patch.object(
+                worker, "RuntimeOperationProcessor", autospec=True
+            ) as processor,
             patch.object(worker, "RuntimeWorkerMonitor", autospec=True) as monitor,
         ):
             processor.return_value.run.side_effect = RuntimeError("queue unavailable")
             with self.assertRaisesMessage(RuntimeError, "queue unavailable"):
                 call_command(
                     "process_runtime_operations",
-                    "--worker-id", "host-a",
-                    "--metrics-bind", "127.0.0.2",
-                    "--metrics-port", "9200",
-                    "--poll-seconds", "1",
-                    "--heartbeat-timeout-seconds", "8",
+                    "--worker-id",
+                    "host-a",
+                    "--metrics-bind",
+                    "127.0.0.2",
+                    "--metrics-port",
+                    "9200",
+                    "--poll-seconds",
+                    "1",
+                    "--heartbeat-timeout-seconds",
+                    "8",
                 )
             processor.assert_called_once_with(worker_id="host-a")
             health = monitor.call_args.kwargs["health"]
             monitor.assert_called_once_with(bind="127.0.0.2", port=9200, health=health)
             monitor.return_value.start.assert_called_once_with()
             processor.return_value.run.assert_called_once_with(
-                once=False, poll_seconds=1, heartbeat=health.beat,
+                once=False,
+                poll_seconds=1,
+                heartbeat=health.beat,
             )
             monitor.return_value.stop.assert_called_once_with()
 
@@ -50,7 +59,9 @@ class WorkerCommandTests(SimpleTestCase):
         ]
         with patch.object(worker, "RuntimeOperationProcessor") as processor:
             for flag, value, message in cases:
-                with self.subTest(flag=flag, value=value):
-                    with self.assertRaisesMessage(ValueError, message):
-                        call_command("process_runtime_operations", flag, value)
+                with (
+                    self.subTest(flag=flag, value=value),
+                    self.assertRaisesMessage(ValueError, message),
+                ):
+                    call_command("process_runtime_operations", flag, value)
             processor.assert_not_called()

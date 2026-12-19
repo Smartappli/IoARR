@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import time
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
-from datetime import datetime, timedelta, timezone
-import time
+from datetime import UTC, datetime, timedelta
 from typing import Any
-import uuid
 
 from .config import ControllerSettings
 from .contract import ContractError
@@ -108,7 +108,7 @@ class DeploymentLeaseManager:
         deployment_id: str,
         holder_identity: str,
     ) -> bool:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         current = await self.kubernetes.get("Lease", name)
         if current is None:
             return await self.kubernetes.create_lease(
@@ -175,7 +175,7 @@ class DeploymentLeaseManager:
             spec,
             deployment_id,
             holder_identity,
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
             takeover=False,
         )
         return await self.kubernetes.replace_lease(replacement)
@@ -288,19 +288,19 @@ class DeploymentLeaseManager:
         ):
             raise KubernetesApiError("Kubernetes returned an invalid Lease lifetime.")
         try:
-            parsed = datetime.fromisoformat(renewed_at.replace("Z", "+00:00"))
+            parsed = datetime.fromisoformat(renewed_at)
         except ValueError as exc:
             raise KubernetesApiError(
                 "Kubernetes returned an invalid Lease timestamp."
             ) from exc
         if parsed.tzinfo is None:
             raise KubernetesApiError("Kubernetes returned an invalid Lease timestamp.")
-        return now >= parsed.astimezone(timezone.utc) + timedelta(seconds=duration)
+        return now >= parsed.astimezone(UTC) + timedelta(seconds=duration)
 
     @staticmethod
     def _timestamp(value: datetime) -> str:
         return (
-            value.astimezone(timezone.utc)
+            value.astimezone(UTC)
             .isoformat(timespec="microseconds")
             .replace("+00:00", "Z")
         )

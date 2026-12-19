@@ -7,7 +7,6 @@ from django.test import SimpleTestCase
 
 from ioarrhost.settings.env import cache_config, get_secret_env
 
-
 PROD_SETTINGS_MODULE = "ioarrhost.settings.prod"
 MIGRATION_SETTINGS_MODULE = "ioarrhost.settings.migration"
 

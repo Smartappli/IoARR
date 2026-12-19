@@ -23,12 +23,16 @@ class Command(BaseCommand):
         parser.add_argument("--worker-id", default="")
         parser.add_argument(
             "--metrics-bind",
-            default=os.environ.get("IOARRHOST_RUNTIME_WORKER_METRICS_BIND", "127.0.0.1"),
+            default=os.environ.get(
+                "IOARRHOST_RUNTIME_WORKER_METRICS_BIND", "127.0.0.1"
+            ),
         )
         parser.add_argument(
             "--metrics-port",
             type=int,
-            default=int(os.environ.get("IOARRHOST_RUNTIME_WORKER_METRICS_PORT", "9102")),
+            default=int(
+                os.environ.get("IOARRHOST_RUNTIME_WORKER_METRICS_PORT", "9102")
+            ),
         )
         parser.add_argument(
             "--heartbeat-timeout-seconds",

@@ -19,7 +19,6 @@ from .kubernetes import KubernetesApiError, KubernetesClient
 from .metrics import RuntimeControllerMetrics
 from .service import RuntimeReconciler
 
-
 logger = logging.getLogger("ioarrhost.runtime_controller")
 
 MAX_REQUEST_BYTES = 256 * 1024

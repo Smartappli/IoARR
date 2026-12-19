@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-from copy import deepcopy
 import re
+from copy import deepcopy
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
 from apps.hosting.models import RuntimeEnvironment
-
 
 PRODUCTION_SLUG = "production"
 LOGICAL_SECRET_REFERENCE_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")

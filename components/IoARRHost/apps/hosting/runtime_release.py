@@ -15,7 +15,6 @@ from .models import (
     RuntimeRelease,
 )
 
-
 IMAGE_DIGEST_PATTERN = re.compile(
     r"^(?P<repository>[a-z0-9][a-z0-9._/-]*[a-z0-9])@sha256:[0-9a-f]{64}$"
 )

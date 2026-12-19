@@ -1,6 +1,11 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
+from .runtime_views import (
+    RuntimeDeploymentViewSet,
+    RuntimeEnvironmentViewSet,
+    RuntimeOperationViewSet,
+)
 from .views import (
     AutoDiscoverView,
     DatasetPrincipalListView,
@@ -8,11 +13,6 @@ from .views import (
     HostedApplicationViewSet,
     ModuleViewSet,
     ToolViewSet,
-)
-from .runtime_views import (
-    RuntimeDeploymentViewSet,
-    RuntimeEnvironmentViewSet,
-    RuntimeOperationViewSet,
 )
 
 router = DefaultRouter()

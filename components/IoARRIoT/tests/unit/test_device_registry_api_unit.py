@@ -238,7 +238,7 @@ class DeviceRegistryApiUnitTests(unittest.TestCase):
             retire_device.assert_called_once_with("field-01", "development-user", 2)
 
     def test_rejected_mutations_with_a_body_return_the_complete_json_error(self) -> None:
-        cases = (
+        cases: tuple[tuple[str, str, dict[str, str], int, str], ...] = (
             ("PATCH", "/api/devices/field-01", {}, 428, "if_match_required"),
             ("PATCH", "/api/devices/field-01", {"If-Match": "*"}, 400, "invalid_device_request"),
             ("PATCH", "/api/devices/bad%20id", {}, 400, "invalid_device_request"),
