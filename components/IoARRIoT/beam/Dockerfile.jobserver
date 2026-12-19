@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 
 ARG BEAM_GIT_REF=a5297efaa4c3e5cdc6834ebb93c47c54c2ad46f9
 ARG JAVA_BUILD_IMAGE=eclipse-temurin:21-jdk

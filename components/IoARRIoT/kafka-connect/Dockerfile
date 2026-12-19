@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 FROM quay.io/debezium/connect:3.6.4.Final@sha256:9ee22dadfe44fefc03dd943a626f276d7b59594b0166af9cafa8b7c352838f5a AS connect
 
 # TimescaleDB 2.29 removed chunk.schema_name and chunk.table_name.

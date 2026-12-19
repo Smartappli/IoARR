@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 FROM postgis/postgis:19-3.7@sha256:1052936115a52e738342c49d26b1e3904394ff823754bc984b927aead0fb2e9f AS postgres
 
 FROM postgres AS timescaledb
