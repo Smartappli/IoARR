@@ -149,7 +149,10 @@ docker compose --profile ioarriot up --build
 - `IOARRDATA_KAFKA_BOOTSTRAP_SERVERS` — standaardwaarde `kafka1:9092,kafka2:9092,kafka3:9092`.
 - `IOARRDATA_KAFKA_SECURITY_PROTOCOL=SASL_SSL` — Stel voor beveiligde clusters de SASL-gegevens en certificaatpaden in volgens [`.env.example`](.env.example). Terugvalwaarden — IoARRIoT `KAFKA_*`.
 
-In Kubernetes gebruikt elke worker intern poort `9100`.
+Kafka-workers luisteren standaard op `127.0.0.1:9100`. Om de meetgegevens op afstand op te
+halen, stel je `IOARRDATA_CONSUMER_METRICS_BIND` in op het adres van een netwerkinterface die
+bereikbaar is vanuit het monitoringnetwerk. De Kubernetes-manifesten stellen deze variabele
+in elke pod al in op `0.0.0.0`.
 
 - `/healthz` — alleen de processtatus.
 - `/readyz` — recente geslaagde Kafka-aanvraag en bereikbare database.
@@ -157,6 +160,10 @@ In Kubernetes gebruikt elke worker intern poort `9100`.
 - Instellingen — `IOARRDATA_CONSUMER_METRICS_PORT`, `IOARRDATA_CONSUMER_STALE_AFTER_SECONDS`, `IOARRDATA_CONSUMER_DATABASE_CHECK_INTERVAL_SECONDS`.
 
 Een replica zonder partitie kan tijdens een geleidelijke update gereed blijven. De capaciteitsmelding gebruikt `ioarrdata_consumer_kafka_assigned` om te signaleren dat geen enkele replica een partitie heeft.
+
+De Django-proxy voor meetgegevens maakt rechtstreeks verbinding met de ingestelde
+loopback-URL’s voor `/metrics/` en `/health/ready/`. Geef de definitieve URL’s op.
+Bij een omleiding of een andere statuscode dan HTTP 200 geeft de proxy HTTP 503 terug.
 
 ## Afspraken voor gegevensinvoer
 

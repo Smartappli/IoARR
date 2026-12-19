@@ -149,7 +149,10 @@ docker compose --profile ioarriot up --build
 - `IOARRDATA_KAFKA_BOOTSTRAP_SERVERS` — Standardwert `kafka1:9092,kafka2:9092,kafka3:9092`.
 - `IOARRDATA_KAFKA_SECURITY_PROTOCOL=SASL_SSL` — Für sichere Cluster finden Sie SASL-Zugangsdaten und Zertifikatspfade als Vorlage in [`.env.example`](.env.example). Ersatzwerte — IoARRIoT `KAFKA_*`.
 
-In Kubernetes nutzt jeder Worker intern Port `9100`.
+Standardmäßig lauschen die Kafka-Worker auf `127.0.0.1:9100`. Damit das Monitoring die
+Metriken von außen abrufen kann, setzen Sie `IOARRDATA_CONSUMER_METRICS_BIND` auf die Adresse
+einer vom Monitoring-Netz aus erreichbaren Schnittstelle. Die Kubernetes-Manifeste setzen
+diese Variable bereits in jedem Pod auf `0.0.0.0`.
 
 - `/healthz` — nur Prozessstatus.
 - `/readyz` — erfolgreicher aktueller Kafka-Abruf und erreichbare Datenbank.
@@ -157,6 +160,10 @@ In Kubernetes nutzt jeder Worker intern Port `9100`.
 - Einstellungen — `IOARRDATA_CONSUMER_METRICS_PORT`, `IOARRDATA_CONSUMER_STALE_AFTER_SECONDS`, `IOARRDATA_CONSUMER_DATABASE_CHECK_INTERVAL_SECONDS`.
 
 Ein Replikat ohne Partition kann bei einem rollierenden Update bereit bleiben. Der Kapazitätsalarm erkennt über `ioarrdata_consumer_kafka_assigned`, wenn kein Replikat eine Partition hat.
+
+Der Django-Metrikproxy ruft die konfigurierten Loopback-URLs für `/metrics/` und
+`/health/ready/` direkt auf. Geben Sie die endgültigen URLs an. Bei Weiterleitungen
+und allen anderen Antworten außer HTTP 200 gibt der Proxy HTTP 503 zurück.
 
 ## Verträge für die Datenerfassung
 
