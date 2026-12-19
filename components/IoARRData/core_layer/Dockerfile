@@ -1,6 +1,8 @@
 # Pinned Alpine base: no HIGH/CRITICAL OS findings at build time.
 FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 
+RUN apk upgrade --no-cache
+
 ARG APP_HOME=/app
 WORKDIR ${APP_HOME}
 
@@ -17,7 +19,7 @@ RUN apk add --no-cache lz4-libs \
 
 # Package installation is complete. Omit pip and its bundled dependencies at runtime.
 RUN python -m pip uninstall --yes pip \
-    && rm -rf /usr/local/lib/python3.14/ensurepip
+    && rm -r /usr/local/lib/python*/ensurepip
 
 # Copy only application files needed at runtime.
 COPY ./ioarrdata_common/*.py ./ioarrdata_common/

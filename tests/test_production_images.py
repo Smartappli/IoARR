@@ -32,6 +32,8 @@ class ProductionImageContracts(unittest.TestCase):
         )["images"]["IMAGE_APISIX"]
         validate_base = runpy.run_path(str(policy_root / "apisix_base.py"))["validate_base"]
         self.assertEqual(image["repository"], "ghcr.io/smartappli/ioarr-apisix")
+        # A stale policy would make every negative case below pass for the wrong reason.
+        validate_base(image, ROOT)
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory)
             dockerfile = checkout / image["dockerfile"]

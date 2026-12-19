@@ -1,5 +1,7 @@
 FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 
+RUN apk upgrade --no-cache
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     IOARRHOST_DB_PATH=/data/db.sqlite3
@@ -17,7 +19,7 @@ RUN pip install --no-cache-dir --require-hashes --only-binary :all: \
 
 # Package installation is complete. Omit pip and its bundled dependencies at runtime.
 RUN python -m pip uninstall --yes pip \
-    && rm -rf /usr/local/lib/python3.14/ensurepip
+    && rm -r /usr/local/lib/python*/ensurepip
 
 COPY --chown=10001:10001 . /app
 
