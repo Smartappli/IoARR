@@ -1,4 +1,4 @@
-FROM golang:1.27.5-trixie@sha256:261318a21dda88645cf53c3b637541e430b830b17fe6254b4efad80d352934d2 AS build
+FROM golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS build
 ENV GOTOOLCHAIN=local CGO_ENABLED=0
 WORKDIR /src
 ADD --checksum=sha256:94efdcf4199c8a7d3a9e6f7cd733dc4ac6817101a9880755bd21b87b5f1c6a0e https://codeload.github.com/oauth2-proxy/oauth2-proxy/tar.gz/ea755ac07aa200acc22e02f95d25b91de6c9fe20 /tmp/source.tar.gz
