@@ -6,7 +6,7 @@ license.workspace = true
 rust-version = "1.89"
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 ioarriot-event-contracts = { path = "../ioarriot-event-contracts" }
 env_logger = "0.11"

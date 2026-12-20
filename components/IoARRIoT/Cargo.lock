@@ -110,9 +110,9 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "base64"
-version = "0.22.1"
+version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "bitflags"
@@ -229,57 +229,6 @@ name = "data-encoding"
 version = "2.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
-
-[[package]]
-name = "ioarriot-event-contracts"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "serde_json",
-]
-
-[[package]]
-name = "ioarriot-mqtt-kafka-bridge"
-version = "0.1.0"
-dependencies = [
- "base64",
- "chrono",
- "ioarriot-event-contracts",
- "env_logger",
- "log",
- "rdkafka",
- "ring",
- "rumqttc-v4-next",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tiny_http",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "ioarriot-stream-normalizer"
-version = "0.1.0"
-dependencies = [
- "ioarriot-event-contracts",
- "env_logger",
- "log",
- "rdkafka",
- "serde",
- "serde_json",
- "thiserror",
- "tiny_http",
- "tokio",
-]
-
-[[package]]
-name = "ioarriot-wildfi-decoder-runner"
-version = "0.1.0"
-dependencies = [
- "thiserror",
-]
 
 [[package]]
 name = "digest"
@@ -521,6 +470,57 @@ checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown",
+]
+
+[[package]]
+name = "ioarriot-event-contracts"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde_json",
+]
+
+[[package]]
+name = "ioarriot-mqtt-kafka-bridge"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "chrono",
+ "env_logger",
+ "ioarriot-event-contracts",
+ "log",
+ "rdkafka",
+ "ring",
+ "rumqttc-v4-next",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tiny_http",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "ioarriot-stream-normalizer"
+version = "0.1.0"
+dependencies = [
+ "env_logger",
+ "ioarriot-event-contracts",
+ "log",
+ "rdkafka",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tiny_http",
+ "tokio",
+]
+
+[[package]]
+name = "ioarriot-wildfi-decoder-runner"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
 ]
 
 [[package]]
