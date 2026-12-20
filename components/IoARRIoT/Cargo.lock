@@ -231,57 +231,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
-name = "ioarriot-event-contracts"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "serde_json",
-]
-
-[[package]]
-name = "ioarriot-mqtt-kafka-bridge"
-version = "0.1.0"
-dependencies = [
- "base64",
- "chrono",
- "ioarriot-event-contracts",
- "env_logger",
- "log",
- "rdkafka",
- "ring",
- "rumqttc-v4-next",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tiny_http",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "ioarriot-stream-normalizer"
-version = "0.1.0"
-dependencies = [
- "ioarriot-event-contracts",
- "env_logger",
- "log",
- "rdkafka",
- "serde",
- "serde_json",
- "thiserror",
- "tiny_http",
- "tokio",
-]
-
-[[package]]
-name = "ioarriot-wildfi-decoder-runner"
-version = "0.1.0"
-dependencies = [
- "thiserror",
-]
-
-[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -521,6 +470,57 @@ checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown",
+]
+
+[[package]]
+name = "ioarriot-event-contracts"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde_json",
+]
+
+[[package]]
+name = "ioarriot-mqtt-kafka-bridge"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "chrono",
+ "env_logger",
+ "ioarriot-event-contracts",
+ "log",
+ "rdkafka",
+ "ring",
+ "rumqttc-v4-next",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tiny_http",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "ioarriot-stream-normalizer"
+version = "0.1.0"
+dependencies = [
+ "env_logger",
+ "ioarriot-event-contracts",
+ "log",
+ "rdkafka",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tiny_http",
+ "tokio",
+]
+
+[[package]]
+name = "ioarriot-wildfi-decoder-runner"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
 ]
 
 [[package]]
@@ -834,9 +834,9 @@ dependencies = [
 
 [[package]]
 name = "rdkafka"
-version = "0.39.0"
+version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d7956f9ac12b5712e50372d9749a3102f4810a8d42481c5eae3748d36d585bcf"
+checksum = "41efe6cce81066ae2e5ece4b64e8eee0602ef0f757506a04c0731c17d9dbd04f"
 dependencies = [
  "futures-channel",
  "futures-util",
