@@ -1437,7 +1437,7 @@ services:
       - orchestration_net
 
   statsd-exporter:
-    image: prom/statsd-exporter:v0.29.0
+    image: prom/statsd-exporter:v0.31.0
     container_name: statsd-exporter
     hostname: statsd-exporter
     restart: unless-stopped
