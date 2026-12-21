@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.29
-FROM postgis/postgis:19-3.7@sha256:1052936115a52e738342c49d26b1e3904394ff823754bc984b927aead0fb2e9f AS postgres
+FROM postgis/postgis:19-3.7@sha256:be7283bbe397ca1462e9706e9d667be18792332f9e14bac07f7562f7731a5201 AS postgres
 
 FROM postgres AS timescaledb
 RUN apt-get update && apt-get install -y --no-install-recommends \
