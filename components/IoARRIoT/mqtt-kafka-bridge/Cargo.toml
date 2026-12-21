@@ -13,7 +13,7 @@ env_logger = "0.11"
 log = "0.4"
 rdkafka = { version = "0.40", default-features = false, features = ["cmake-build", "libz-static", "ssl-vendored", "tokio"] }
 ring = "0.17"
-rumqttc = { package = "rumqttc-v4-next", version = "0.33.2", default-features = false, features = ["use-rustls-ring"] }
+rumqttc = { package = "rumqttc-v4-next", version = "0.35.0", default-features = false, features = ["use-rustls-ring"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
