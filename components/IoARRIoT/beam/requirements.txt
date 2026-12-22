@@ -1,4 +1,4 @@
-boto3==1.45.6 \
+boto3==1.45.7 \
     --hash=sha256:2c409a88c1da3402fbd6d0db87dc4bd77d0815b4ae95f9dc8a79cd7164900b82 \
     --hash=sha256:f1f254d8a83fcc177244188361172ebfc33a6de4b033523b9a233f8f73a722b8
 botocore==1.45.6 \
