@@ -1,4 +1,4 @@
-FROM rust:1.85-bookworm AS runner-builder
+FROM rust:1.100-bookworm AS runner-builder
 
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./

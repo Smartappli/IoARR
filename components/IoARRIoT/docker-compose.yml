@@ -27,7 +27,7 @@ x-kafka-env: &kafka-env
   KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "2"
 
 x-rustfs: &rustfs
-  image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+  image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
   restart: unless-stopped
   environment:
     RUSTFS_VOLUMES: "http://rustfs{1...4}:9000/data"
@@ -739,7 +739,7 @@ services:
       - no-new-privileges:true
 
   rustfs-init:
-    image: amazon/aws-cli:2.44.5
+    image: amazon/aws-cli:2.44.7
     container_name: rustfs-init
     restart: "no"
     depends_on:
