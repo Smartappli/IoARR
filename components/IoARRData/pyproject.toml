@@ -12,7 +12,7 @@ dependencies = [
     "djangorestframework-stubs>=3.18.2",
     "granian==2.8.10",
     "kafka-python==3.0.13",
-    "psycopg[binary,pool]==3.3.10",
+    "psycopg[binary,pool]==3.3.11",
     "python-dotenv==1.2.4",
     "sentry-sdk[django]==3.1.0",
     "servestatic[brotli]==4.5.1",
