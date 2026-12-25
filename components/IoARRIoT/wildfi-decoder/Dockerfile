@@ -12,7 +12,7 @@ COPY wildfi-decoder-runner/Cargo.toml wildfi-decoder-runner/Cargo.toml
 COPY wildfi-decoder-runner/src wildfi-decoder-runner/src
 RUN cargo build --release --locked -p ioarriot-wildfi-decoder-runner
 
-FROM eclipse-temurin:21-jre-jammy AS source
+FROM eclipse-temurin:25-jre-jammy AS source
 
 ARG WILDFI_DECODER_GIT_REF=b4002eb9a6111de140b95e5a35c3f3bd552d51be
 
@@ -28,7 +28,7 @@ RUN git init WildFiDecoder \
     && git checkout --detach FETCH_HEAD \
     && test "$(git rev-parse HEAD)" = "${WILDFI_DECODER_GIT_REF}"
 
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 
 ENV WILDFI_DECODER_HOME=/opt/wildfi-decoder \
     WILDFI_DECODER_WORKDIR=/work \
