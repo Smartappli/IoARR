@@ -3,7 +3,7 @@
 ARG FLINK_BASE_IMAGE=apache/flink:2.4.0-scala_2.12-java17
 FROM ${FLINK_BASE_IMAGE} AS flink
 
-FROM eclipse-temurin:17-jdk AS serializer
+FROM eclipse-temurin:27-jdk AS serializer
 COPY --from=flink /opt/flink/lib/flink-dist-*.jar /tmp/
 COPY flink/RowFieldSchema.java /tmp/
 RUN javac -cp '/tmp/*' -d /tmp/classes /tmp/RowFieldSchema.java \

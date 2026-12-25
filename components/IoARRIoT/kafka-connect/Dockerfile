@@ -3,7 +3,7 @@ FROM quay.io/debezium/connect:3.6.4.Final@sha256:9ee22dadfe44fefc03dd943a626f276
 
 # TimescaleDB 2.29 removed chunk.schema_name and chunk.table_name.
 # Rebuild only the metadata reader until the upstream transform uses the public view.
-FROM eclipse-temurin:21-jdk AS metadata
+FROM eclipse-temurin:27-jdk AS metadata
 WORKDIR /build
 ADD --checksum=sha256:358cb703bda00b67c5e18bf2291f28e47dd643a37cc5a61bcc6d4dce4d6d4d46 \
     https://repo.maven.apache.org/maven2/io/debezium/debezium-connector-postgres/3.6.4.Final/debezium-connector-postgres-3.6.4.Final-sources.jar sources.jar
