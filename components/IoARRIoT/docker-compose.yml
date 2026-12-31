@@ -739,7 +739,7 @@ services:
       - no-new-privileges:true
 
   rustfs-init:
-    image: amazon/aws-cli:2.44.10
+    image: amazon/aws-cli:2.44.11
     container_name: rustfs-init
     restart: "no"
     depends_on:
